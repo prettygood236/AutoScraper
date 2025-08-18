@@ -1,0 +1,221 @@
+{
+  "version": "1.0.0",
+  "project_name": "UltraThink Multi-Site Product Scraper",
+  "description": "34개 한국 쇼핑몰 → 아임웹 자동 업로드 완전 시스템",
+  
+  "imweb_api": {
+    "base_url": "https://openapi.imweb.me",
+    "version": "v1.0",
+    "rate_limit": {
+      "requests_per_second": 5,
+      "requests_per_minute": 300,
+      "burst_limit": 10
+    },
+    "endpoints": {
+      "products": "/products",
+      "categories": "/products/shop-categories",
+      "images": "/products/{prodNo}/images",
+      "price": "/products/{prodNo}/price",
+      "stock": "/products/{prodNo}/stock-info"
+    }
+  },
+  
+  "scraping_config": {
+    "top_5_priority_sites": [
+      {
+        "name": "MMM 한국",
+        "url": "mmm-hankook.co.kr", 
+        "type": "3M 제품",
+        "category_id": 1,
+        "schedule": "0 */4 * * *",
+        "priority": 1
+      },
+      {
+        "name": "모닝글로리",
+        "url": "mgstore.co.kr",
+        "type": "문구/사무용품",
+        "category_id": 2,
+        "schedule": "0 */4 * * *",
+        "priority": 2
+      },
+      {
+        "name": "폼텍",
+        "url": "formshop.co.kr",
+        "type": "라벨/스티커",
+        "category_id": 3,
+        "schedule": "0 */6 * * *",
+        "priority": 3
+      },
+      {
+        "name": "종이나라",
+        "url": "jongienara.co.kr",
+        "type": "색종이/문구",
+        "category_id": 4,
+        "schedule": "0 */6 * * *",
+        "priority": 4
+      },
+      {
+        "name": "LG생활건강",
+        "url": "lgcaremall.com",
+        "type": "생활용품",
+        "category_id": 5,
+        "schedule": "0 */6 * * *",
+        "priority": 5
+      }
+    ],
+    
+    "template_sites": {
+      "b2b_sites": [
+        "그린세이프티", "아톰", "근영사", "화신공업", "두문",
+        "아트사인", "대원우드보드", "대한몰드", "두성종이"
+      ],
+      "ecommerce_sites": [
+        "라인플러스", "레이테크견출지", "메카라인", "문화산업",
+        "베리식스 서진시트지", "미놀타", "바우상사"
+      ],
+      "specialty_sites": [
+        "신화오피스", "신화오피스 비즈플러스", "아모스",
+        "아이비스", "엘지생활건강", "엘지생활건강 이조은유통"
+      ],
+      "corporate_sites": [
+        "금성케이엔티", "이글코리아", "리템 시스멕스 마이홈",
+        "삼성애드", "헬스인팜", "카피어랜드", "현대오피스"
+      ]
+    }
+  },
+  
+  "browser_config": {
+    "stealth_mode": true,
+    "headless": true,
+    "ignore_https_errors": true,
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "user_agents": [
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    ],
+    "timeouts": {
+      "page_load": 60000,
+      "element_wait": 15000,
+      "navigation": 30000
+    }
+  },
+  
+  "anti_bot_config": {
+    "cloudflare_bypass": true,
+    "fingerprint_randomization": true,
+    "human_behavior_simulation": true,
+    "proxy_rotation": false,
+    "request_delays": {
+      "min": 2000,
+      "max": 5000
+    },
+    "retry_config": {
+      "max_retries": 5,
+      "backoff_factor": 2,
+      "max_backoff": 300
+    }
+  },
+  
+  "data_validation": {
+    "enabled": true,
+    "checks": {
+      "required_fields": true,
+      "price_anomaly_detection": true,
+      "image_validation": true,
+      "text_quality": true,
+      "category_mapping": true,
+      "brand_consistency": true
+    },
+    "thresholds": {
+      "price_variance_percent": 50,
+      "min_product_name_length": 3,
+      "max_product_name_length": 200,
+      "min_description_length": 10,
+      "image_min_size_kb": 5,
+      "image_max_size_mb": 10
+    }
+  },
+  
+  "scheduling": {
+    "timezone": "Asia/Seoul",
+    "scheduler_type": "APScheduler",
+    "job_defaults": {
+      "coalesce": true,
+      "max_instances": 1,
+      "misfire_grace_time": 300
+    },
+    "schedules": {
+      "top_5_sites": "0 */4 * * *",
+      "template_sites_batch1": "0 2 * * *",
+      "template_sites_batch2": "0 14 * * *",
+      "data_validation": "0 */1 * * *",
+      "health_check": "*/15 * * * *"
+    }
+  },
+  
+  "notifications": {
+    "enabled": true,
+    "channels": {
+      "slack": {
+        "enabled": false,
+        "webhook_url": "",
+        "channel": "#scraping-alerts"
+      },
+      "telegram": {
+        "enabled": false,
+        "bot_token": "",
+        "chat_id": ""
+      },
+      "email": {
+        "enabled": false,
+        "smtp_server": "smtp.gmail.com",
+        "port": 587,
+        "use_tls": true
+      }
+    },
+    "alert_levels": {
+      "success": false,
+      "warning": true,
+      "error": true,
+      "critical": true
+    }
+  },
+  
+  "storage": {
+    "database": {
+      "type": "sqlite",
+      "path": "scraping_data.db",
+      "backup_enabled": true,
+      "backup_interval_hours": 24
+    },
+    "files": {
+      "logs_directory": "logs",
+      "images_directory": "images", 
+      "data_directory": "data",
+      "screenshots_directory": "screenshots"
+    },
+    "cleanup": {
+      "old_logs_days": 30,
+      "old_images_days": 7,
+      "old_screenshots_days": 3
+    }
+  },
+  
+  "monitoring": {
+    "metrics_enabled": true,
+    "performance_tracking": true,
+    "health_checks": {
+      "interval_seconds": 300,
+      "timeout_seconds": 30
+    },
+    "alerts": {
+      "high_error_rate_threshold": 0.1,
+      "low_success_rate_threshold": 0.8,
+      "memory_usage_threshold_mb": 2048
+    }
+  }
+}
